@@ -1,59 +1,117 @@
-from email import message
-from dotenv import load_dotenv
 from backend.emotion import detect_emotion
-from backend.memory import add_memory
-from backend.memory import get_recent_memory
+from backend.memory import add_memory, get_recent_memory
 from backend.ai import generate_reply
 from backend.personality import get_personality_prompt
 from backend.profile_ai import extract_profile_ai
-from backend.relationship import (get_relationship,update_relationship)
+from backend.relationship import (
+    get_relationship,
+    update_relationship,
+)
 from backend.prompts import build_prompt
-from backend.profile_ai import extract_profile_ai
-load_dotenv()
+from backend.xp import add_xp
 
-profile = extract_profile_ai(message)
-
-def chat_with_gfgpt(message, mode, language):
-
-    emotion, emoji, score = detect_emotion(message)
-
-    personality = get_personality_prompt(mode)
-
-    relationship = get_relationship()
+def build_history():
+    """
+    Build conversation history text for the AI prompt.
+    """
 
     history = get_recent_memory()
 
-    history_text = ""
-
-    for chat in history:
-        history_text += f"""
-User: {chat['user']}
-Luna: {chat['bot']}
-"""
-
-    # -------------------------------
-    # Extract and load user profile
-    # -------------------------------
-    profile = extract_profile_ai(message)
-
-    # -------------------------------
-    # Build Prompt
-    # -------------------------------
-    prompt = build_prompt(
-        personality,
-        relationship,
-        history_text,
-        emotion,
-        message,
-        language,
-        profile
+    return "\n".join(
+        f"User: {chat['user']}\nLuna: {chat['bot']}"
+        for chat in history
     )
 
+
+def chat_with_gfgpt(message, mode, language):
+    """
+    Generate a response using Luna AI.
+    This function:
+    1. Detects emotion
+    2. Loads personality
+    3. Loads relationship
+    4. Loads conversation history
+    5. Extracts user profile
+    6. Builds AI prompt
+    7. Generates response
+    8. Updates memory
+    9. Updates relationship
+    """
+
+    # -----------------------------
+    # Emotion Detection
+    # -----------------------------
+    emotion, emoji, score = detect_emotion(message)
+
+    # -----------------------------
+    # Load Personality
+    # -----------------------------
+    personality = get_personality_prompt(mode)
+
+    # -----------------------------
+    # Load Relationship
+    # -----------------------------
+    relationship = get_relationship()
+
+    # -----------------------------
+    # Load Conversation History
+    # -----------------------------
+    history_text = build_history()
+
+    # -----------------------------
+    # Extract User Profile
+    # -----------------------------
+    profile = extract_profile_ai(message)
+
+    # -----------------------------
+    # Build Prompt
+    # -----------------------------
+    prompt = build_prompt(
+        personality=personality,
+        relationship=relationship,
+        history_text=history_text,
+        emotion=emotion,
+        message=message,
+        language=language,
+        profile=profile,
+    )
+
+    # -----------------------------
+    # Generate AI Response
+    # -----------------------------
     answer = generate_reply(prompt)
 
-    add_memory(message, answer, emotion)
+    if not answer:
+        return (
+            emotion,
+            emoji,
+            "Sorry, I'm unable to respond right now."
+        )
 
-    update_relationship(message, answer)
+    # -----------------------------
+    # Save Conversation
+    # -----------------------------
+    add_memory(
+        message,
+        answer,
+        emotion
+    )
 
-    return emotion, emoji, answer
+    # -----------------------------
+    # Update Relationship
+    # -----------------------------
+    update_relationship(
+        message,
+        answer
+    )
     
+    # -----------------------------
+    # Update Experience Points
+    # -----------------------------
+    add_xp(10)
+
+    return (
+        emotion,
+        emoji,
+        answer
+    )

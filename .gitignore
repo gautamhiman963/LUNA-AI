@@ -24,3 +24,24 @@ Thumbs.db
 
 # Mac
 .DS_Store
+
+# Datasets
+ml/datasets/*.csv
+ml/datasets/*.txt
+
+# Trained models (optional)
+ml/**/saved_models/*.pkl
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated reports
+AI_Chat_Report.pdf
+
+# Datasets
+ml/datasets/
+
+# Python cache
+__pycache__/
+*.pyc

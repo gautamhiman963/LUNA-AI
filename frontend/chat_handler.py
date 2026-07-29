@@ -1,26 +1,40 @@
-import os
 import streamlit as st
 
-from backend.router import handle_chat
 from backend.analytics import analyze_message
-
-from frontend.avatar import get_avatar
-from frontend.analytics_ui import show_analysis
-
+from backend.router import handle_chat
 from backend.voice import speak
+
+from frontend.analytics_ui import show_analysis
+from frontend.avatar import get_avatar
 from frontend.components import assistant_message
 
 
-def handle_text_chat(prompt, mode, language, chat_mode):
+def handle_text_chat(
+    prompt,
+    mode,
+    language,
+    chat_mode,
+):
+    """
+    Handle text conversation with Luna AI.
+    """
+
+    # ----------------------------------
+    # Generate AI Response
+    # ----------------------------------
 
     emotion, emoji, response = handle_chat(
         chat_mode,
         prompt,
         mode,
-        language
+        language,
     )
 
     avatar = get_avatar(emotion)
+
+    # ----------------------------------
+    # Save Assistant Message
+    # ----------------------------------
 
     st.session_state.messages.append(
         {
@@ -28,28 +42,41 @@ def handle_text_chat(prompt, mode, language, chat_mode):
             "content": response,
             "avatar": avatar,
             "emotion": emotion,
-            "emoji": emoji
+            "emoji": emoji,
         }
     )
 
+    # ----------------------------------
+    # Display Assistant Message
+    # ----------------------------------
+
     with st.chat_message("assistant"):
 
-        if os.path.exists(avatar):
-            st.image(avatar, width=180)
-
-        st.markdown(
-            f"### {emoji} {emotion.title()}"
+        assistant_message(
+            text=response,
+            avatar=avatar,
+            emoji=emoji,
+            emotion=emotion,
         )
 
-        assistant_message(response)
-
-    try:
-        speak(response)
-    except:
-        pass
+    # ----------------------------------
+    # Conversation Analysis
+    # ----------------------------------
 
     if chat_mode == "💜 Companion":
 
         analysis = analyze_message(prompt)
 
         show_analysis(analysis)
+
+    # ----------------------------------
+    # Voice Output
+    # ----------------------------------
+
+    try:
+
+        speak(response)
+
+    except Exception:
+
+        pass

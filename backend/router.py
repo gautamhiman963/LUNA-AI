@@ -2,54 +2,93 @@ from backend.chatbot import chat_with_gfgpt
 from backend.coach import (
     conversation_coach,
     review_message,
-    practice_chat
+    practice_chat,
 )
+from backend.chat_analyzer import analyze_chat
 
 
-def handle_chat(chat_mode, message, personality, language):
+def companion_handler(message, personality, language):
+    return chat_with_gfgpt(
+        message,
+        personality,
+        language,
+    )
 
-    if chat_mode == "💜 Companion":
-        return chat_with_gfgpt(
-            message,
-            personality,
-            language
-        )
 
-    elif chat_mode == "💬 Conversation Coach":
+def conversation_handler(message, personality, language):
+    return (
+        "neutral",
+        "💬",
+        conversation_coach(message),
+    )
 
-        response = conversation_coach(message)
 
-        return (
-            "neutral",
-            "💬",
-            response
-        )
+def review_handler(message, personality, language):
+    return (
+        "neutral",
+        "📝",
+        review_message(message),
+    )
 
-    elif chat_mode == "📝 Message Review":
 
-        response = review_message(message)
-
-        return (
-            "neutral",
-            "📝",
-            response
-        )
-
-    elif chat_mode == "🎭 Practice Chat":
-
-        response = practice_chat(
+def practice_handler(message, personality, language):
+    return (
+        "neutral",
+        "🎭",
+        practice_chat(
             "College Classmate",
             message
-        )
+        ),
+    )
 
-        return (
-            "neutral",
-            "🎭",
-            response
-        )
+
+def analyzer_handler(message, personality, language):
+    result = analyze_chat(message)
+
+    response = f"""
+# 📊 Chat Analysis
+
+**Messages:** {result['messages']}
+
+**Dominant Emotion:** {result['dominant_emotion']}
+
+**Emotion Distribution:**
+
+{result['emotion_count']}
+"""
 
     return (
         "neutral",
-        "🤖",
-        "Sorry, I couldn't understand the selected mode."
+        "📊",
+        response,
+    )
+
+
+ROUTES = {
+    "💜 Companion": companion_handler,
+    "💬 Conversation Coach": conversation_handler,
+    "📝 Message Review": review_handler,
+    "🎭 Practice Chat": practice_handler,
+    "📊 Chat Analyzer": analyzer_handler,
+}
+
+
+def handle_chat(chat_mode, message, personality, language):
+    """
+    Route the request to the selected AI mode.
+    """
+
+    handler = ROUTES.get(chat_mode)
+
+    if handler is None:
+        return (
+            "neutral",
+            "🤖",
+            "Unknown chat mode selected.",
+        )
+
+    return handler(
+        message,
+        personality,
+        language,
     )

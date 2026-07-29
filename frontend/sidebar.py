@@ -57,8 +57,9 @@ def draw_sidebar():
         [
             "💜 Companion",
             "💬 Conversation Coach",
+            "📝 Message Review",
             "🎭 Practice Chat",
-            "📝 Message Review"
+            "📊 Chat Analyzer"
         ]
     )
 
@@ -93,5 +94,6 @@ def draw_sidebar():
     st.sidebar.write(
         f"**Goal:** {profile.get('goal','-')}"
     )
+
 
     return mode, language, chat_mode, scenario

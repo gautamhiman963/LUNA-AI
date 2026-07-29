@@ -1,82 +1,135 @@
-import streamlit as st
 import os
 import sys
+import streamlit as st
 
-# -------------------------------
-# Project Path
-# -------------------------------
+# ==========================================
+# Project Setup
+# ==========================================
+
 PROJECT_ROOT = os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
 )
 
-sys.path.insert(0, PROJECT_ROOT)
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
+# ==========================================
+# Page Configuration
+# ==========================================
 
-
-# -------------------------------
-# Page Config
-# -------------------------------
 st.set_page_config(
     page_title="💕 Luna AI",
     page_icon="💕",
-    layout="centered"
+    layout="centered",
 )
 
+# ==========================================
+# Imports
+# ==========================================
+
 from backend.voice import listen, speak
-from frontend.avatar import get_avatar
-from frontend.sidebar import draw_sidebar
+from backend.router import handle_chat
+
 from frontend.styles import load_css
-from backend.chatbot import chat_with_gfgpt
+from frontend.sidebar import draw_sidebar
 from frontend.title import show_title
-from frontend.chat_ui import display_messages
 from frontend.status import show_status
-from frontend.chat_handler import handle_text_chat
 from frontend.dashboard import show_dashboard
-from frontend.components import user_card
+from frontend.chat_ui import display_messages
+from frontend.avatar import get_avatar
+from frontend.analytics_ui import show_analysis
+from frontend.components import (
+    assistant_message,
+    user_card,
+)
+from backend.analytics import analyze_message
+from frontend.chat_analyzer_ui import show_chat_analyzer
+
+# ==========================================
+# Initial Setup
+# ==========================================
+
 load_css()
 
-# -------------------------------
-# Chat History
-# -------------------------------
 if "messages" not in st.session_state:
     st.session_state.messages = []
+
 mode, language, chat_mode, scenario = draw_sidebar()
+
 show_title()
 show_status()
 show_dashboard()
+
+if chat_mode == "📊 Chat Analyzer":
+    show_chat_analyzer()
+    st.stop()
+
 display_messages(st.session_state.messages)
 
-# =====================================================
+# ==========================================
 # TEXT CHAT
-# =====================================================
+# ==========================================
 
-prompt = st.chat_input("Type your message...")
+prompt = st.chat_input("💬 Type your message...")
 
 if prompt:
 
-    # Show user message
+    # Save User Message
     st.session_state.messages.append(
-        {"role": "user", "content": prompt}
+        {
+            "role": "user",
+            "content": prompt,
+        }
     )
-
-    
 
     with st.chat_message("user"):
         user_card(prompt)
 
-
-    
-
-    handle_text_chat(
+    # AI Response
+    emotion, emoji, response = handle_chat(
+        chat_mode,
         prompt,
         mode,
         language,
-        chat_mode
     )
 
-# =====================================================
+    avatar = get_avatar(emotion)
+
+    st.session_state.messages.append(
+        {
+            "role": "assistant",
+            "content": response,
+            "avatar": avatar,
+            "emotion": emotion,
+            "emoji": emoji,
+        }
+    )
+
+    with st.chat_message("assistant"):
+
+        assistant_message(
+            text=response,
+            avatar=avatar,
+            emoji=emoji,
+            emotion=emotion,
+        )
+
+    # Conversation Analysis
+    if chat_mode == "💜 Companion":
+
+        analysis = analyze_message(prompt)
+
+        show_analysis(analysis)
+
+    # Voice Output
+    try:
+        speak(response)
+    except Exception:
+        pass
+
+# ==========================================
 # VOICE CHAT
-# =====================================================
+# ==========================================
 
 st.divider()
 
@@ -84,49 +137,57 @@ if st.button("🎤 Speak"):
 
     st.info("Listening...")
 
-    prompt = listen()
+    voice_prompt = listen()
 
-    if prompt:
+    if voice_prompt:
 
-        st.success(f"You said: {prompt}")
-
-        emotion, emoji, response = chat_with_gfgpt(prompt,mode,language)
-
-        avatar = get_avatar(emotion)
-        print("Response:", response)
-        st.write(response)
-        st.write("AI Response:", response)
-        print("AI Response:", repr(response))
-        try:
-            speak(response)
-        except Exception as e:
-            st.warning(f"Voice error: {e}")
-        
-        with st.chat_message("assistant"):
-
-            if os.path.exists(avatar):
-                st.image(
-                    avatar,
-                    width=200
-                )
-
-            st.markdown(f"### {emoji} {emotion.title()}")
-
-            st.write(response)
+        st.success(f"You said: {voice_prompt}")
 
         st.session_state.messages.append(
             {
                 "role": "user",
-                "content": prompt
+                "content": voice_prompt,
             }
         )
+
+        with st.chat_message("user"):
+            user_card(voice_prompt)
+
+        emotion, emoji, response = handle_chat(
+            chat_mode,
+            voice_prompt,
+            mode,
+            language,
+        )
+
+        avatar = get_avatar(emotion)
 
         st.session_state.messages.append(
             {
                 "role": "assistant",
                 "content": response,
-                "avatar": avatar
+                "avatar": avatar,
+                "emotion": emotion,
+                "emoji": emoji,
             }
         )
 
+        with st.chat_message("assistant"):
 
+            assistant_message(
+                text=response,
+                avatar=avatar,
+                emoji=emoji,
+                emotion=emotion,
+            )
+
+        if chat_mode == "💜 Companion":
+
+            analysis = analyze_message(voice_prompt)
+
+            show_analysis(analysis)
+
+        try:
+            speak(response)
+        except Exception:
+            pass

@@ -1,15 +1,26 @@
 import json
+
 from backend.ai import generate_json
-from backend.profile import get_profile, save_profile
+from backend.profile import (
+    get_profile,
+    save_profile,
+)
 
-def extract_profile_ai(message):
+VALID_FIELDS = {
+    "name",
+    "college",
+    "goal",
+    "favorite_color",
+    "favorite_movie",
+    "hobbies",
+    "birthday",
+    "relationship_status",
+}
 
-    print("===== extract_profile_ai CALLED =====")
-    print(message)
+
 def extract_profile_ai(message):
     """
-    Uses AI to extract user profile information from a message
-    and updates profile.json.
+    Extract user profile information using AI.
     """
 
     current_profile = get_profile()
@@ -18,12 +29,16 @@ def extract_profile_ai(message):
 You are an information extraction assistant.
 
 Current User Profile:
+
 {json.dumps(current_profile, indent=2)}
 
 User Message:
+
 {message}
 
-Extract ONLY these fields if mentioned:
+Extract ONLY these fields if mentioned.
+
+Fields:
 
 - name
 - college
@@ -35,50 +50,42 @@ Extract ONLY these fields if mentioned:
 - relationship_status
 
 Rules:
+
 - Return ONLY valid JSON.
-- Do NOT return explanations.
+- Do NOT explain.
 - Do NOT use markdown.
-- Do NOT wrap JSON inside ```json.
-- Keep existing values if not mentioned.
-
-Example:
-
-{{
-    "name": "Himanshu",
-    "college": "Galgotias University",
-    "goal": "Become an AI Engineer",
-    "favorite_color": "",
-    "favorite_movie": "",
-    "hobbies": ["Cricket"],
-    "birthday": "",
-    "relationship_status": ""
-}}
+- Keep existing values if information is not mentioned.
 """
 
     try:
 
         response = generate_json(prompt)
 
-        print("\n========== RAW AI RESPONSE ==========")
-        print(response)
+        response = (
+            response
+            .replace("```json", "")
+            .replace("```", "")
+            .strip()
+        )
 
-        # Remove markdown if present
-        response = response.replace("```json", "")
-        response = response.replace("```", "")
-        response = response.strip()
+        extracted = json.loads(response)
 
-        profile = json.loads(response)
+        updated_profile = current_profile.copy()
 
-        print("\n========== PARSED PROFILE ==========")
-        print(profile)
+        for field, value in extracted.items():
 
-        save_profile(profile)
+            if field not in VALID_FIELDS:
+                continue
 
-        return profile
+            if value in ("", None, [], {}):
+                continue
 
-    except Exception as e:
+            updated_profile[field] = value
 
-        print("\n========== PROFILE ERROR ==========")
-        print(e)
+        save_profile(updated_profile)
+
+        return updated_profile
+
+    except Exception:
 
         return current_profile

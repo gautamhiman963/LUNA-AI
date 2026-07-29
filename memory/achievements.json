@@ -1,0 +1,8 @@
+{
+    "first_chat": true,
+    "fifty_messages": true,
+    "hundred_messages": false,
+    "friend_level": false,
+    "best_friend": false,
+    "companion": true
+}

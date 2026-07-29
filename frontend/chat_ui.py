@@ -1,19 +1,33 @@
 import streamlit as st
 
+from frontend.components import (
+    assistant_message,
+    user_card,
+)
+
+
 def display_messages(messages):
+    """
+    Display all chat messages from session history.
+    """
 
-    for msg in messages:
+    for message in messages:
 
-        with st.chat_message(msg["role"]):
+        role = message.get("role", "assistant")
 
-            if msg["role"] == "assistant":
+        with st.chat_message(role):
 
-                if "avatar" in msg:
-                    st.image(msg["avatar"], width=180)
+            if role == "assistant":
 
-                if "emoji" in msg:
-                    st.markdown(
-                        f"### {msg['emoji']} {msg['emotion'].title()}"
-                    )
+                assistant_message(
+                    text=message.get("content", ""),
+                    avatar=message.get("avatar"),
+                    emoji=message.get("emoji", "😊"),
+                    emotion=message.get("emotion", "Neutral"),
+                )
 
-            st.write(msg["content"])
+            else:
+
+                user_card(
+                    message.get("content", "")
+                )

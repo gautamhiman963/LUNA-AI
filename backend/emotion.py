@@ -1,29 +1,13 @@
-from transformers import pipeline
-
-emotion_detector = pipeline(
-    "text-classification",
-    model="j-hartmann/emotion-english-distilroberta-base",
-    top_k=1
-)
-
-emoji_map = {
-    "joy": "😊",
-    "sadness": "😔",
-    "anger": "😡",
-    "fear": "😨",
-    "surprise": "😲",
-    "love": "❤️",
-    "neutral": "😐"
-}
+from ml.utils.predict_emotion import predict_emotion
 
 
-def detect_emotion(text):
+def detect_emotion(message):
+    """
+    Detect emotion using the trained ML model.
+    """
 
-    result = emotion_detector(text)
+    emotion, emoji = predict_emotion(message)
 
-    emotion = result[0][0]["label"]
-    score = result[0][0]["score"]
-
-    emoji = emoji_map.get(emotion, "🙂")
+    score = 1.0
 
     return emotion, emoji, score

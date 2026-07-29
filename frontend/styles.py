@@ -1,105 +1,219 @@
 import streamlit as st
 
+from frontend.theme import *
+
 
 def load_css():
+    """
+    Load custom CSS for Luna AI.
+    """
 
-    st.markdown("""
+    st.markdown(
+        f"""
 <style>
 
-/* App Background */
-.stApp{
-    background:#f5f3ff;
-}
+/* ==========================================
+   App
+========================================== */
 
-/* Sidebar */
-section[data-testid="stSidebar"]{
-    background:linear-gradient(
+.stApp {{
+    background: #F5F3FF;
+    color: {TEXT};
+}}
+
+/* ==========================================
+   Sidebar
+========================================== */
+
+section[data-testid="stSidebar"] {{
+
+    background: linear-gradient(
         180deg,
-        #512DA8,
-        #673AB7
+        {PRIMARY},
+        #5B3FD4
     );
-}
 
-/* Sidebar Text */
+    border-right: none;
+
+}}
+
 section[data-testid="stSidebar"] h1,
 section[data-testid="stSidebar"] h2,
 section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] h4,
 section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] label{
-    color:white !important;
-}
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span {{
 
-/* Dropdown */
-div[data-baseweb="select"]{
-    background:white;
-    border-radius:10px;
-}
+    color: white !important;
 
-/* Dropdown selected text */
-div[data-baseweb="select"] span{
-    color:black !important;
-}
+}}
 
-/* Radio buttons */
-div[role="radiogroup"] label{
-    color:white !important;
-}
+/* ==========================================
+   Selectbox
+========================================== */
 
-/* Buttons */
-.stButton > button{
-    width:100%;
-    border:none;
-    border-radius:15px;
-    background:linear-gradient(90deg,#6C63FF,#8E5CFF);
-    color:white;
-    font-size:16px;
-    font-weight:600;
-    padding:10px;
-}
+div[data-baseweb="select"] {{
 
-.stButton > button:hover{
-    transform:scale(1.03);
-    transition:0.2s;
-}
+    background: white;
 
-/* Chat cards */
-div[data-testid="stChatMessage"]{
+    border-radius: 12px;
 
-    background:white;
+}}
 
-    border-radius:18px;
+div[data-baseweb="select"] span {{
 
-    padding:15px;
+    color: black !important;
 
-    margin-bottom:10px;
+}}
 
-    box-shadow:
-    0 5px 15px rgba(0,0,0,.08);
+/* ==========================================
+   Radio Buttons
+========================================== */
 
-}
+div[role="radiogroup"] label {{
 
-/* Progress bar */
-.stProgress>div>div{
+    color: white !important;
 
-    background:#FF5C8A;
+}}
 
-}
+/* ==========================================
+   Buttons
+========================================== */
 
-/* Chat Input */
-.stChatInput textarea{
+.stButton > button {{
 
-    border-radius:18px !important;
+    width: 100%;
 
-}
-.stChatInput textarea{
-    border-radius:20px !important;
-    border:2px solid #7C4DFF !important;
-    background:white !important;
-}
+    border: none;
 
-.stChatInput textarea:focus{
-    border-color:#5B3FD4 !important;
-}
+    border-radius: {CARD_RADIUS};
+
+    background: linear-gradient(
+        90deg,
+        {PRIMARY},
+        #9B6DFF
+    );
+
+    color: white;
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    padding: 12px;
+
+    transition: 0.25s;
+
+}}
+
+.stButton > button:hover {{
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 8px 20px rgba(124,77,255,.25);
+
+}}
+
+/* ==========================================
+   Chat Cards
+========================================== */
+
+div[data-testid="stChatMessage"] {{
+
+    background: white;
+
+    border-radius: {CARD_RADIUS};
+
+    padding: {CARD_PADDING};
+
+    margin-bottom: 12px;
+
+    box-shadow: {CARD_SHADOW};
+
+}}
+
+/* ==========================================
+   Chat Input
+========================================== */
+
+.stChatInput textarea {{
+
+    border-radius: 20px !important;
+
+    border: 2px solid {PRIMARY} !important;
+
+    background: white !important;
+
+    color: black !important;
+
+}}
+
+.stChatInput textarea:focus {{
+
+    border-color: #5B3FD4 !important;
+
+    box-shadow: 0 0 10px rgba(124,77,255,.25);
+
+}}
+
+/* ==========================================
+   Progress Bars
+========================================== */
+
+.stProgress > div > div {{
+
+    background: {PRIMARY};
+
+}}
+
+/* ==========================================
+   Metric Cards
+========================================== */
+
+div[data-testid="metric-container"] {{
+
+    background: white;
+
+    padding: 12px;
+
+    border-radius: 16px;
+
+    box-shadow: {CARD_SHADOW};
+
+}}
+
+/* ==========================================
+   Smooth Animations
+========================================== */
+
+div[data-testid="stChatMessage"] {{
+
+    animation: fadeUp .3s ease;
+
+}}
+
+@keyframes fadeUp {{
+
+    from {{
+
+        opacity:0;
+
+        transform:translateY(15px);
+
+    }}
+
+    to {{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }}
+
+}}
+
 </style>
 """,
-    unsafe_allow_html=True)
+        unsafe_allow_html=True,
+    )
